@@ -240,6 +240,11 @@ async function rotas(req, env, url) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // só HTTPS: senhas e tokens nunca trafegam sem criptografia
+    if (url.protocol !== "https:" && url.hostname !== "localhost") {
+      if (req.method === "GET") { url.protocol = "https:"; return Response.redirect(url.toString(), 301); }
+      return json({ erro: "Use HTTPS." }, 403);
+    }
     const publico = url.pathname.replace(/\/+$/, "") === "/api/precos";
     const h = cors(req, env, publico);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
