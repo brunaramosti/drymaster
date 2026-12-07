@@ -396,7 +396,7 @@ window.PRODUTOS = [
     descricao: "Fita adesiva de espuma aplicada nas guias e montantes em contato com piso, teto e paredes, reduzindo a passagem de som e vibração."
   },
   {
-    id: "fita-contraventamento", nome: "Fita de Contraventamento", categoria: "fitas",
+    id: "fita-contraventamento", nome: "Fita de Contraventamento", categoria: "steel",
     img: "assets/img/produtos/fita-contraventamento.jpg",
     resumo: "Fita de aço galvanizado para travamento de painéis LSF.",
     descricao: "Fita metálica galvanizada fixada em diagonal nos painéis de Light Steel Frame para contraventamento e estabilidade da estrutura."
