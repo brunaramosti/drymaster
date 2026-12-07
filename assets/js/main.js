@@ -175,16 +175,25 @@
     $("#related-grid").innerHTML = rel.map(cardProduto).join("");
   }
 
-  /* Ofertas na home */
+  /* Ofertas (home mostra só as primeiras; a página de ofertas mostra todas) */
   const ofertas = $("#offers");
   if (ofertas && window.OFERTAS) {
-    ofertas.innerHTML = OFERTAS.map((o) => `
+    const limite = Number(ofertas.dataset.limit) || OFERTAS.length;
+    ofertas.innerHTML = OFERTAS.slice(0, limite).map((o) => {
+      const preco = o.preco
+        ? `<p class="price has">${o.precoDe ? `<s>De ${esc(o.precoDe)}</s>` : ""}<b>${esc(o.preco)}</b>${o.unidade ? `<small>${esc(o.unidade)}</small>` : ""}</p>`
+        : `<p class="price">Consulte o preço</p>`;
+      const msg = o.preco
+        ? `Olá! Vi a oferta de ${o.nome} por ${o.preco} no site e gostaria de comprar.`
+        : `Olá! Vi a oferta de ${o.nome} no site e gostaria de saber o preço.`;
+      return `
       <article class="offer reveal">
         <div class="offer-img">${o.tag ? `<span class="tag green">${esc(o.tag)}</span>` : ""}<img src="${o.img}" alt="${esc(o.nome)}" loading="lazy"></div>
         <h3>${esc(o.nome)}</h3>
-        <p class="price">Consulte o preço</p>
-        <button class="btn btn-dark btn-sm btn-block" data-wa data-msg="${esc(`Olá! Vi a oferta de ${o.nome} no site e gostaria de saber o preço.`)}">Eu quero</button>
-      </article>`).join("");
+        ${preco}
+        <button class="btn btn-dark btn-sm btn-block" data-wa data-msg="${esc(msg)}">Eu quero</button>
+      </article>`;
+    }).join("");
   }
 
   /* Formulário de contato → WhatsApp */

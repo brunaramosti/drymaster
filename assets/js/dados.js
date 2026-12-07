@@ -651,9 +651,14 @@ window.PRODUTOS = [
   }
 ];
 
+/* OFERTAS — a página inicial mostra as 4 primeiras; a página Ofertas mostra todas.
+   preco:   preço da oferta, ex. "R$ 49,90"  (deixe "" para aparecer "Consulte o preço")
+   precoDe: preço antigo riscado, opcional, ex. "R$ 59,90"
+   unidade: opcional, ex. "/ unidade", "/ balde 30 kg"
+   tag:     selo opcional na foto, ex. "Promo"                                    */
 window.OFERTAS = [
-  { nome: "Chapa Standard", img: "assets/img/produtos/promo-placa.webp", tag: "Promo" },
-  { nome: "Massa Drywall 30 kg", img: "assets/img/produtos/promo-massa.webp" },
-  { nome: "Perfil Montante", img: "assets/img/produtos/promo-perfis.webp" },
-  { nome: "Isolamento Acústico", img: "assets/img/produtos/promo-la.webp" }
+  { nome: "Chapa Standard", img: "assets/img/produtos/promo-placa.webp", tag: "Promo", preco: "", precoDe: "", unidade: "" },
+  { nome: "Massa Drywall 30 kg", img: "assets/img/produtos/promo-massa.webp", preco: "", precoDe: "", unidade: "" },
+  { nome: "Perfil Montante", img: "assets/img/produtos/promo-perfis.webp", preco: "", precoDe: "", unidade: "" },
+  { nome: "Isolamento Acústico", img: "assets/img/produtos/promo-la.webp", preco: "", precoDe: "", unidade: "" }
 ];
