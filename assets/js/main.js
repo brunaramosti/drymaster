@@ -88,8 +88,13 @@
     go(0); restart();
   });
 
-  /* Preços (definidos em precos.js pela página admin) */
-  const PRECOS = window.PRECOS || {};
+  /* Preços: vêm da API (painel admin + banco D1). Mostra primeiro a última versão
+     guardada no navegador e atualiza assim que a API responde. */
+  const CACHE_PRECOS = "drymaster-precos-v1";
+  let PRECOS = {};
+  let precosEstado = "carregando"; // carregando | ok | erro
+  try { const c = JSON.parse(localStorage.getItem(CACHE_PRECOS)); if (c && c.precos) { PRECOS = c.precos; precosEstado = "ok"; } } catch (_) {}
+  const redesenhar = [];
   const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const temPreco = (v) => v !== undefined && v !== null && v !== "" && !isNaN(Number(v)) && Number(v) > 0;
   function precoHTML(p, classe) {
@@ -153,6 +158,7 @@
     });
     busca.addEventListener("input", render);
     render();
+    redesenhar.push(render);
   }
 
   /* Página de detalhe do produto */
@@ -171,7 +177,7 @@
         <span class="eyebrow">${esc(CATEGORIAS[p.categoria])}</span>
         <h1>${esc(p.nome)}</h1>
         <p class="lead">${esc(p.descricao)}</p>
-        ${precoHTML(p, "detail-price")}
+        <div id="detail-price">${precoHTML(p, "detail-price")}</div>
         ${specs}
         <ul class="checks">
           <li>${icon("check")} Pronta entrega em Foz do Iguaçu e Toledo</li>
@@ -186,12 +192,15 @@
       </div>`;
     const rel = PRODUTOS.filter((x) => x.categoria === p.categoria && x.id !== p.id)
       .concat(PRODUTOS.filter((x) => x.categoria !== p.categoria && x.id !== p.id)).slice(0, 4);
-    $("#related-grid").innerHTML = rel.map(cardProduto).join("");
+    const desenharRel = () => { $("#related-grid").innerHTML = rel.map(cardProduto).join(""); observe(); };
+    desenharRel();
+    redesenhar.push(() => { $("#detail-price").innerHTML = precoHTML(p, "detail-price"); desenharRel(); });
   }
 
   /* Ofertas (home mostra só as primeiras; a página de ofertas mostra todas) */
   const ofertas = $("#offers");
   if (ofertas && window.PRODUTOS) {
+    const desenharOfertas = () => {
     const lista = PRODUTOS.filter(emOferta);
     const limite = Number(ofertas.dataset.limit) || lista.length;
     ofertas.innerHTML = lista.slice(0, limite).map((p) => {
@@ -208,9 +217,32 @@
       </article>`;
     }).join("");
     const vazio = $("#offers-empty");
-    if (vazio) vazio.hidden = lista.length > 0;
+    if (vazio) {
+      vazio.hidden = lista.length > 0 || precosEstado === "carregando";
+      vazio.textContent = precosEstado === "erro"
+        ? "Não foi possível carregar as ofertas agora. Fale com a gente pelo WhatsApp ou tente de novo em instantes."
+        : "Nenhuma oferta no momento. Fale com a gente pelo WhatsApp e consulte as condições especiais.";
+    }
     const secao = ofertas.closest("section");
-    if (!lista.length && ofertas.dataset.limit && secao) secao.hidden = true;
+    if (ofertas.dataset.limit && secao) secao.hidden = !lista.length;
+    observe();
+    };
+    desenharOfertas();
+    redesenhar.push(desenharOfertas);
+  }
+
+  /* Busca os preços atualizados */
+  if (window.SITE && SITE.apiPrecos && redesenhar.length) {
+    const ctrl = "AbortController" in window ? new AbortController() : null;
+    const limite = setTimeout(() => ctrl && ctrl.abort(), 8000);
+    fetch(SITE.apiPrecos, ctrl ? { signal: ctrl.signal } : {})
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => {
+        PRECOS = d.precos || {}; precosEstado = "ok";
+        try { localStorage.setItem(CACHE_PRECOS, JSON.stringify({ precos: PRECOS, em: Date.now() })); } catch (_) {}
+      })
+      .catch(() => { if (precosEstado !== "ok") precosEstado = "erro"; })
+      .finally(() => { clearTimeout(limite); redesenhar.forEach((f) => f()); });
   }
 
   /* Nossas obras */

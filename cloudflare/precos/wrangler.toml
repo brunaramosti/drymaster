@@ -1,0 +1,14 @@
+name = "drymaster-precos"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Sites que podem usar o painel (login e alteração de preços)
+ORIGENS = "https://brunaramosti.github.io,https://drymasterdrywall.com.br,https://www.drymasterdrywall.com.br"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "drymaster-precos"
+database_id = "94371978-625c-4c0b-a1ac-d832a91155ee"
+
+# Segredo (não fica no código): SETUP_CODE, usado uma única vez para criar o primeiro usuário.

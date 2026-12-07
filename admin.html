@@ -12,21 +12,20 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
     body { background: var(--bg-soft); }
+    [hidden] { display: none !important; }
     .adm-top { background: #fff; border-bottom: 1px solid var(--line); }
-    .adm-top .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
+    .adm-top .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; flex-wrap: wrap; }
     .adm-top img { height: 44px; width: auto; }
     .adm-top h1 { font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--ink); }
-    .adm-wrap { padding: 36px 0 120px; }
+    .adm-user { display: flex; gap: 8px; align-items: center; font-size: .9rem; color: var(--muted); }
+    .adm-wrap { padding: 28px 0 120px; }
     .adm-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
-    .login { max-width: 560px; margin: 40px auto; }
+    .login { max-width: 460px; margin: 40px auto; }
     .login h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
     .login p { color: var(--muted); font-size: .93rem; }
-    .login input[type=password] { width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; margin: 14px 0 10px; }
-    .login label.chk { display: flex; gap: 8px; align-items: center; font-size: .9rem; margin-bottom: 18px; color: var(--text); }
-    .login details { margin-top: 22px; font-size: .9rem; color: var(--text); }
-    .login summary { cursor: pointer; font-weight: 600; color: var(--green-800); }
-    .login ol { padding-left: 20px; margin-top: 10px; }
-    .login li { margin-bottom: 6px; }
+    .campo { display: block; margin: 14px 0; font-size: .88rem; font-weight: 600; color: var(--ink); }
+    .campo input { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-weight: 400; }
+    .campo input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
     .msg { padding: 12px 16px; border-radius: 12px; font-size: .92rem; margin-top: 14px; }
     .msg.erro { background: #FDECEA; color: #8A1F17; }
     .msg.ok { background: var(--green-50); color: var(--green-800); }
@@ -34,7 +33,9 @@
     .bar { position: sticky; top: 0; z-index: 10; background: var(--bg-soft); padding: 14px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .bar input[type=search], .bar select { padding: 11px 14px; border: 1px solid var(--line); border-radius: 999px; font: inherit; background: #fff; }
     .bar input[type=search] { flex: 1; min-width: 200px; }
-    .bar label { display: flex; gap: 6px; align-items: center; font-size: .9rem; white-space: nowrap; }
+    .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+    .seg button { border: 0; background: none; padding: 8px 14px; border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .seg button.on { background: var(--green-50); color: var(--green-800); }
     .bar .spacer { flex: 1; }
     .status { font-size: .88rem; color: var(--muted); }
     .status.pend { color: #9A5B00; font-weight: 600; }
@@ -45,16 +46,19 @@
     table.adm tr.mudou td { background: #FFFBEA; }
     .thumb { width: 52px; height: 42px; object-fit: contain; mix-blend-mode: multiply; background: var(--bg-soft); border-radius: 8px; }
     .nome strong { display: block; color: var(--ink); }
-    .nome small { color: var(--muted); }
+    .nome small, .quando { color: var(--muted); font-size: .8rem; }
     .money { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; width: 130px; }
     .money span { padding: 0 8px; color: var(--muted); font-size: .85rem; }
-    .money input { border: 0; padding: 9px 8px 9px 0; width: 100%; font: inherit; text-align: right; outline: none; }
+    .money input { border: 0; padding: 9px 8px 9px 0; width: 100%; font: inherit; text-align: right; outline: none; background: transparent; }
     .money.invalido { border-color: #C9473F; background: #FDECEA; }
     input.un { width: 120px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
     .of { display: flex; justify-content: center; }
     .of input { width: 20px; height: 20px; accent-color: var(--green); }
     .vazio { text-align: center; padding: 40px; color: var(--muted); }
     .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+    .painel { max-width: 460px; margin: 24px 0; }
+    .painel h3 { font-size: 1.15rem; margin-bottom: 4px; }
+    .painel .acoes { display: flex; gap: 8px; margin-top: 8px; }
     @media (max-width: 900px) {
       table.adm thead { display: none; }
       table.adm, table.adm tbody, table.adm tr, table.adm td { display: block; width: 100%; }
@@ -70,49 +74,87 @@
   <div class="container">
     <a href="index.html"><img src="assets/img/logo.png" alt="Drymaster Construção a Seco" width="174" height="44"></a>
     <h1>Administração de preços</h1>
-    <button class="btn btn-outline btn-sm" id="sair" hidden>Sair</button>
+    <div class="adm-user" id="adm-user" hidden>
+      <span id="quem"></span>
+      <button class="btn btn-outline btn-sm" id="abrir-conta">Minha conta</button>
+      <button class="btn btn-outline btn-sm" id="sair">Sair</button>
+    </div>
   </div>
 </header>
 
 <main class="container adm-wrap">
 
-  <section class="adm-card login" id="tela-login">
+  <p class="msg info" id="carregando">Conectando...</p>
+
+  <!-- Primeiro acesso: cria o usuário administrador -->
+  <section class="adm-card login" id="tela-ativar" hidden>
+    <h2>Ativar o painel</h2>
+    <p>Primeiro acesso. Informe o código de ativação e crie o seu usuário e senha.</p>
+    <form id="form-ativar">
+      <label class="campo">Código de ativação<input id="a-codigo" required autocomplete="off" placeholder="DRY-XXXX-XXXX"></label>
+      <label class="campo">Usuário<input id="a-usuario" required autocomplete="username" placeholder="ex.: felipe"></label>
+      <label class="campo">Senha (mínimo 8 caracteres)<input id="a-senha" type="password" required minlength="8" autocomplete="new-password"></label>
+      <label class="campo">Repita a senha<input id="a-senha2" type="password" required minlength="8" autocomplete="new-password"></label>
+      <button class="btn btn-primary btn-block" type="submit">Ativar e entrar</button>
+    </form>
+    <div id="msg-ativar"></div>
+  </section>
+
+  <!-- Login -->
+  <section class="adm-card login" id="tela-login" hidden>
     <h2>Entrar</h2>
-    <p>Cole a chave de acesso do GitHub para editar os preços e as ofertas do site.</p>
+    <p>Acesso restrito à equipe Drymaster.</p>
     <form id="form-login">
-      <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" required>
-      <label class="chk"><input type="checkbox" id="lembrar" checked> Lembrar neste computador</label>
+      <label class="campo">Usuário<input id="l-usuario" required autocomplete="username"></label>
+      <label class="campo">Senha<input id="l-senha" type="password" required autocomplete="current-password"></label>
       <button class="btn btn-primary btn-block" type="submit">Entrar</button>
     </form>
     <div id="msg-login"></div>
-    <details>
-      <summary>Como criar a chave de acesso</summary>
-      <ol>
-        <li>Entre no GitHub com a conta dona do site e abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
-        <li>Em <b>Token name</b> escreva "Precos do site". Em <b>Expiration</b> escolha a validade (ex.: 1 ano).</li>
-        <li>Em <b>Repository access</b> marque <b>Only select repositories</b> e escolha <b>drymaster</b>.</li>
-        <li>Em <b>Permissions → Repository permissions</b>, em <b>Contents</b>, escolha <b>Read and write</b>.</li>
-        <li>Clique em <b>Generate token</b>, copie a chave (começa com <code>github_pat_</code>) e cole aqui.</li>
-      </ol>
-      <p>A chave só permite alterar os arquivos deste site. Não compartilhe com ninguém de fora.</p>
-    </details>
   </section>
 
+  <!-- Minha conta -->
+  <section id="tela-conta" hidden>
+    <div class="adm-card painel">
+      <h3>Alterar minha senha</h3>
+      <form id="form-senha">
+        <label class="campo">Senha atual<input id="s-atual" type="password" required autocomplete="current-password"></label>
+        <label class="campo">Nova senha (mínimo 8 caracteres)<input id="s-nova" type="password" required minlength="8" autocomplete="new-password"></label>
+        <div class="acoes"><button class="btn btn-primary" type="submit">Salvar senha</button></div>
+      </form>
+      <div id="msg-senha"></div>
+    </div>
+    <div class="adm-card painel">
+      <h3>Adicionar outro usuário</h3>
+      <p class="status">Para dar acesso ao painel a outra pessoa da equipe.</p>
+      <form id="form-usuario">
+        <label class="campo">Usuário<input id="u-usuario" required autocomplete="off"></label>
+        <label class="campo">Senha (mínimo 8 caracteres)<input id="u-senha" type="password" required minlength="8" autocomplete="new-password"></label>
+        <div class="acoes"><button class="btn btn-primary" type="submit">Criar usuário</button></div>
+      </form>
+      <div id="msg-usuario"></div>
+    </div>
+    <button class="btn btn-outline" id="fechar-conta">← Voltar aos preços</button>
+  </section>
+
+  <!-- Preços -->
   <section id="tela-precos" hidden>
     <div class="bar">
+      <div class="seg" role="group" aria-label="Mostrar">
+        <button type="button" data-modo="ofertas" class="on">Produtos em oferta</button>
+        <button type="button" data-modo="todos">Todos os produtos</button>
+      </div>
       <input type="search" id="busca" placeholder="Buscar produto...">
       <select id="filtro-cat"><option value="">Todas as categorias</option></select>
-      <label><input type="checkbox" id="so-marcados"> Só com preço ou oferta</label>
       <span class="spacer"></span>
       <span class="status" id="status"></span>
-      <button class="btn btn-primary" id="salvar" disabled>Salvar e publicar</button>
+      <button class="btn btn-primary" id="salvar" disabled>Salvar preços</button>
     </div>
     <div id="msg-precos"></div>
     <table class="adm">
-      <thead><tr><th></th><th>Produto</th><th>Preço</th><th>Preço "de" (riscado)</th><th>Unidade</th><th style="text-align:center">Oferta</th></tr></thead>
+      <thead><tr><th></th><th>Produto</th><th>Preço</th><th>Preço "de" (riscado)</th><th>Unidade</th><th style="text-align:center">Oferta</th><th>Atualizado</th></tr></thead>
       <tbody id="linhas"></tbody>
     </table>
-    <p class="status" style="margin-top:16px">Deixe o preço em branco para o site mostrar "Consulte o preço". Depois de salvar, o site leva alguns minutos para atualizar.</p>
+    <p class="status" style="margin-top:16px">Deixe o preço em branco para o site mostrar "Consulte o preço". Para colocar um produto em oferta, abra "Todos os produtos" e marque a caixa <b>Oferta</b>. Os preços salvos aparecem no site em até 1 minuto.</p>
   </section>
 
 </main>
@@ -121,168 +163,190 @@
 <script>
 (function () {
   "use strict";
-  const DONO = "brunaramosti", REPO = "drymaster", ARQ = "assets/js/precos.js", RAMO = "main";
-  const API = `https://api.github.com/repos/${DONO}/${REPO}`;
-  const CHAVE = "drymaster-admin-token";
+  const API = (window.SITE && SITE.apiPrecos ? SITE.apiPrecos : "").replace(/\/api\/precos$/, "");
+  const CHAVE = "drymaster-admin-sessao";
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const telas = ["#tela-ativar", "#tela-login", "#tela-precos", "#tela-conta"];
+  const mostrar = (id) => { telas.forEach((t) => ($(t).hidden = t !== id)); $("#carregando").hidden = true; $("#adm-user").hidden = !(id === "#tela-precos" || id === "#tela-conta"); };
+  const aviso = (onde, tipo, texto) => { $(onde).innerHTML = texto ? `<div class="msg ${tipo}">${texto}</div>` : ""; };
 
-  let token = "", sha = "", precos = {}, original = "";
+  let sessao = null;          // {token, usuario, expira}
+  let precos = {};            // id -> {preco, precoDe, unidade, oferta, atualizadoEm, atualizadoPor}
+  let salvo = {};             // cópia do que está no banco
+  const alterados = new Set();
+  const invalidos = new Set();
+  let modo = "ofertas";
 
-  function aviso(onde, tipo, texto) { $(onde).innerHTML = texto ? `<div class="msg ${tipo}">${texto}</div>` : ""; }
-  async function gh(caminho, opcoes = {}) {
-    const r = await fetch(API + caminho, { ...opcoes, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", ...(opcoes.headers || {}) }, cache: "no-store" });
-    const corpo = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error(corpo.message || r.statusText); e.status = r.status; throw e; }
-    return corpo;
+  async function api(caminho, opcoes = {}) {
+    const h = { "Content-Type": "application/json" };
+    if (sessao) h.Authorization = "Bearer " + sessao.token;
+    let r;
+    try { r = await fetch(API + caminho, { ...opcoes, headers: h, cache: "no-store" }); }
+    catch (_) { throw Object.assign(new Error("Sem conexão com o servidor. Verifique a internet e tente de novo."), { status: 0 }); }
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401 && sessao) { encerrar("Sua sessão expirou. Entre novamente."); }
+    if (!r.ok) throw Object.assign(new Error(d.erro || "Erro " + r.status), { status: r.status });
+    return d;
   }
-  const deB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
-  function paraB64(txt) { const bytes = new TextEncoder().encode(txt); let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
 
-  // número digitado ("49,90", "1.234,56", "49.90") -> 49.9 ; vazio -> null ; inválido -> NaN
+  function guardarSessao(s) { sessao = s; localStorage.setItem(CHAVE, JSON.stringify(s)); }
+  function encerrar(msg) {
+    sessao = null; localStorage.removeItem(CHAVE);
+    mostrar("#tela-login"); aviso("#msg-login", msg ? "info" : "", msg || "");
+  }
+
+  // ---- números ----
   function lerNumero(txt) {
     let t = String(txt).replace(/R\$|\s/g, "");
     if (!t) return null;
     if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
     const n = Number(t);
-    return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : NaN;
+    return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN;
   }
-  const mostrarNumero = (n) => (n ? Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
+  const mostrarNumero = (n) => (n || n === 0 ? Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
+  const quando = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
 
-  function gerarArquivo(obj) {
-    const ids = Object.keys(obj).filter((id) => { const x = obj[id]; return x.preco || x.precoDe || x.unidade || x.oferta; }).sort();
-    const linhas = ids.map((id) => {
-      const x = obj[id], y = {};
-      if (x.preco) y.preco = x.preco; if (x.precoDe) y.precoDe = x.precoDe; if (x.unidade) y.unidade = x.unidade; if (x.oferta) y.oferta = true;
-      return `  ${JSON.stringify(id)}: ${JSON.stringify(y)}`;
-    });
-    return `/* Preços e ofertas — este arquivo é atualizado pela página admin.html.
-   Para cada produto (pelo id):
-     preco:   preço em reais (número), ex. 49.9
-     precoDe: preço antigo riscado (opcional)
-     unidade: ex. "un", "balde 30 kg", "m²" (opcional)
-     oferta:  true para aparecer na página Ofertas */
-window.PRECOS = {
-${linhas.join(",\n")}
-};
-`;
-  }
-  function lerArquivo(txt) {
-    const ini = txt.indexOf("{", txt.indexOf("window.PRECOS"));
-    const fim = txt.lastIndexOf("}");
-    return JSON.parse(txt.slice(ini, fim + 1));
-  }
-
-  async function carregar() {
-    const arq = await gh(`/contents/${ARQ}?ref=${RAMO}`);
-    sha = arq.sha;
-    precos = lerArquivo(deB64(arq.content));
-    original = gerarArquivo(precos);
-    desenhar();
-    atualizarStatus();
-  }
-
-  async function entrar(t, lembrar) {
-    token = t.trim();
-    aviso("#msg-login", "info", "Verificando a chave...");
-    try {
-      const repo = await gh("");
-      if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error("sem permissão"), { status: 403 });
-      await carregar();
-      if (lembrar) localStorage.setItem(CHAVE, token); else localStorage.removeItem(CHAVE);
-      $("#tela-login").hidden = true; $("#tela-precos").hidden = false; $("#sair").hidden = false;
-      aviso("#msg-login", "", "");
-    } catch (e) {
-      token = "";
-      const txt = e.status === 401 ? "Chave inválida ou vencida. Gere uma nova chave e tente de novo."
-        : e.status === 403 || e.status === 404 ? "Essa chave não tem permissão para alterar o site. Confira se escolheu o repositório drymaster e a permissão Contents: Read and write."
-        : "Não foi possível conectar ao GitHub: " + esc(e.message);
-      aviso("#msg-login", "erro", txt);
-      localStorage.removeItem(CHAVE);
-    }
-  }
-
-  // filtros
+  // ---- tabela ----
   const sel = $("#filtro-cat");
   Object.entries(window.CATEGORIAS).forEach(([k, v]) => sel.insertAdjacentHTML("beforeend", `<option value="${k}">${esc(v)}</option>`));
 
   function desenhar() {
-    const q = $("#busca").value.trim().toLowerCase();
-    const cat = sel.value, so = $("#so-marcados").checked;
+    const q = $("#busca").value.trim().toLowerCase(), cat = sel.value;
     const lista = PRODUTOS.filter((p) => {
       const x = precos[p.id] || {};
-      return (!cat || p.categoria === cat) && (!q || p.nome.toLowerCase().includes(q)) && (!so || x.preco || x.oferta);
+      return (!cat || p.categoria === cat) && (!q || p.nome.toLowerCase().includes(q)) && (modo === "todos" || x.oferta || alterados.has(p.id));
     });
     $("#linhas").innerHTML = lista.length ? lista.map((p) => {
       const x = precos[p.id] || {};
-      return `<tr data-id="${p.id}">
+      return `<tr data-id="${p.id}" class="${alterados.has(p.id) ? "mudou" : ""}">
         <td><img class="thumb" src="${p.img}" alt="" loading="lazy"></td>
         <td class="nome"><strong>${esc(p.nome)}</strong><small>${esc(CATEGORIAS[p.categoria])}</small></td>
         <td data-l="Preço"><div class="money"><span>R$</span><input data-campo="preco" inputmode="decimal" value="${mostrarNumero(x.preco)}" placeholder="0,00"></div></td>
         <td data-l="Preço de"><div class="money"><span>R$</span><input data-campo="precoDe" inputmode="decimal" value="${mostrarNumero(x.precoDe)}" placeholder="0,00"></div></td>
-        <td data-l="Unidade"><input class="un" data-campo="unidade" value="${esc(x.unidade || "")}" placeholder="un"></td>
+        <td data-l="Unidade"><input class="un" data-campo="unidade" value="${esc(x.unidade || "")}" placeholder="un" maxlength="40"></td>
         <td data-l="Oferta"><div class="of"><input type="checkbox" data-campo="oferta" ${x.oferta ? "checked" : ""} aria-label="Oferta"></div></td>
+        <td data-l="Atualizado" class="quando">${x.atualizadoEm ? esc(quando(x.atualizadoEm)) + (x.atualizadoPor ? "<br>" + esc(x.atualizadoPor) : "") : ""}</td>
       </tr>`;
-    }).join("") : `<tr><td colspan="6" class="vazio">Nenhum produto encontrado.</td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="vazio">${modo === "ofertas" && !q && !cat ? 'Nenhum produto em oferta. Clique em "Todos os produtos" e marque a caixa Oferta.' : "Nenhum produto encontrado."}</td></tr>`;
   }
 
-  let invalidos = new Set();
   function atualizarStatus() {
-    const mudou = gerarArquivo(precos) !== original;
-    $("#salvar").disabled = !mudou || invalidos.size > 0;
+    $("#salvar").disabled = !alterados.size || invalidos.size > 0;
     const st = $("#status");
-    st.className = "status" + (mudou ? " pend" : "");
-    st.textContent = invalidos.size ? "Corrija os preços em vermelho" : mudou ? "Alterações não salvas" : "Tudo salvo";
+    st.className = "status" + (alterados.size ? " pend" : "");
+    st.textContent = invalidos.size ? "Corrija os valores em vermelho" : alterados.size ? `${alterados.size} produto(s) alterado(s), não salvo(s)` : "Tudo salvo";
+  }
+
+  async function carregarPrecos() {
+    const d = await api("/api/admin/precos");
+    precos = {}; d.itens.forEach((x) => (precos[x.id] = x));
+    salvo = JSON.parse(JSON.stringify(precos));
+    alterados.clear(); invalidos.clear();
+    desenhar(); atualizarStatus();
   }
 
   $("#linhas").addEventListener("input", (e) => {
     const el = e.target, campo = el.dataset.campo; if (!campo) return;
     const tr = el.closest("tr"), id = tr.dataset.id;
     const x = precos[id] = precos[id] || {};
-    const chave = id + campo;
     if (campo === "oferta") x.oferta = el.checked;
     else if (campo === "unidade") x.unidade = el.value.trim();
     else {
       const n = lerNumero(el.value);
       el.parentElement.classList.toggle("invalido", Number.isNaN(n));
-      if (Number.isNaN(n)) invalidos.add(chave); else { invalidos.delete(chave); x[campo] = n; }
+      if (Number.isNaN(n)) invalidos.add(id + campo); else { invalidos.delete(id + campo); x[campo] = n; }
     }
-    tr.classList.add("mudou");
+    const a = salvo[id] || {}, igual = (a.preco ?? null) === (x.preco ?? null) && (a.precoDe ?? null) === (x.precoDe ?? null) && (a.unidade || "") === (x.unidade || "") && !!a.oferta === !!x.oferta;
+    if (igual) alterados.delete(id); else alterados.add(id);
+    tr.classList.toggle("mudou", !igual);
     atualizarStatus();
   });
-  $("#linhas").addEventListener("change", (e) => { if (e.target.dataset.campo === "oferta") e.target.dispatchEvent(new Event("input", { bubbles: true })); });
   $("#linhas").addEventListener("focusout", (e) => {
     const el = e.target; if (el.dataset.campo !== "preco" && el.dataset.campo !== "precoDe") return;
     const n = lerNumero(el.value); if (!Number.isNaN(n)) el.value = mostrarNumero(n);
   });
-  ["#busca", "#filtro-cat", "#so-marcados"].forEach((s) => $(s).addEventListener("input", desenhar));
+  $("#busca").addEventListener("input", desenhar);
+  sel.addEventListener("input", desenhar);
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+    modo = b.dataset.modo; document.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("on", x === b)); desenhar();
+  }));
 
   $("#salvar").addEventListener("click", async () => {
     const btn = $("#salvar"); btn.disabled = true; btn.textContent = "Salvando...";
     try {
-      const conteudo = gerarArquivo(precos);
-      const r = await gh(`/contents/${ARQ}`, { method: "PUT", body: JSON.stringify({ message: "Atualiza precos e ofertas", content: paraB64(conteudo), sha, branch: RAMO }) });
-      sha = r.content.sha; original = conteudo;
-      document.querySelectorAll("tr.mudou").forEach((tr) => tr.classList.remove("mudou"));
-      aviso("#msg-precos", "ok", "Salvo! O site é atualizado em alguns minutos. Se não aparecer, recarregue a página com Ctrl + F5.");
+      const itens = [...alterados].map((id) => { const x = precos[id]; return { id, preco: x.preco ?? null, precoDe: x.precoDe ?? null, unidade: x.unidade || "", oferta: !!x.oferta }; });
+      await api("/api/admin/precos", { method: "PUT", body: JSON.stringify({ itens }) });
+      await carregarPrecos();
+      aviso("#msg-precos", "ok", `Preços salvos! O site mostra os valores novos em até 1 minuto.`);
     } catch (e) {
-      if (e.status === 409 || e.status === 422) {
-        aviso("#msg-precos", "erro", "Os preços foram alterados em outro lugar enquanto você editava. Recarreguei a lista com a versão mais nova: confira e salve de novo.");
-        await carregar();
-      } else {
-        aviso("#msg-precos", "erro", "Não foi possível salvar: " + esc(e.message));
-      }
-    } finally {
-      btn.textContent = "Salvar e publicar"; atualizarStatus();
-    }
+      if (e.status !== 401) aviso("#msg-precos", "erro", "Não foi possível salvar: " + esc(e.message));
+    } finally { btn.textContent = "Salvar preços"; atualizarStatus(); }
   });
 
-  window.addEventListener("beforeunload", (e) => { if (token && gerarArquivo(precos) !== original) { e.preventDefault(); e.returnValue = ""; } });
-  $("#form-login").addEventListener("submit", (e) => { e.preventDefault(); entrar($("#token").value, $("#lembrar").checked); });
-  $("#sair").addEventListener("click", () => { localStorage.removeItem(CHAVE); location.reload(); });
+  // ---- entrar ----
+  async function entrarNoPainel() {
+    $("#quem").textContent = "Olá, " + sessao.usuario;
+    mostrar("#tela-precos");
+    aviso("#msg-precos", "", "");
+    try { await carregarPrecos(); } catch (e) { if (e.status !== 401) aviso("#msg-precos", "erro", esc(e.message)); }
+  }
 
-  const salvo = localStorage.getItem(CHAVE);
-  if (salvo) entrar(salvo, true);
+  $("#form-login").addEventListener("submit", async (e) => {
+    e.preventDefault(); aviso("#msg-login", "info", "Entrando...");
+    try {
+      guardarSessao(await api("/api/login", { method: "POST", body: JSON.stringify({ usuario: $("#l-usuario").value, senha: $("#l-senha").value }) }));
+      $("#l-senha").value = ""; aviso("#msg-login", "", ""); entrarNoPainel();
+    } catch (err) { aviso("#msg-login", "erro", esc(err.message)); }
+  });
+
+  $("#form-ativar").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("#a-senha").value !== $("#a-senha2").value) return aviso("#msg-ativar", "erro", "As senhas não são iguais.");
+    aviso("#msg-ativar", "info", "Ativando...");
+    try {
+      guardarSessao(await api("/api/setup", { method: "POST", body: JSON.stringify({ codigo: $("#a-codigo").value, usuario: $("#a-usuario").value, senha: $("#a-senha").value }) }));
+      aviso("#msg-ativar", "", ""); entrarNoPainel();
+    } catch (err) { aviso("#msg-ativar", "erro", esc(err.message)); }
+  });
+
+  $("#sair").addEventListener("click", async () => {
+    if (alterados.size && !confirm("Há preços alterados que não foram salvos. Sair mesmo assim?")) return;
+    try { await api("/api/admin/sair", { method: "POST" }); } catch (_) {}
+    alterados.clear(); encerrar();
+  });
+
+  // ---- minha conta ----
+  $("#abrir-conta").addEventListener("click", () => mostrar("#tela-conta"));
+  $("#fechar-conta").addEventListener("click", () => mostrar("#tela-precos"));
+  $("#form-senha").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/admin/senha", { method: "POST", body: JSON.stringify({ atual: $("#s-atual").value, nova: $("#s-nova").value }) });
+      e.target.reset(); aviso("#msg-senha", "ok", "Senha alterada.");
+    } catch (err) { if (err.status !== 401) aviso("#msg-senha", "erro", esc(err.message)); }
+  });
+  $("#form-usuario").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/admin/usuarios", { method: "POST", body: JSON.stringify({ usuario: $("#u-usuario").value, senha: $("#u-senha").value }) });
+      aviso("#msg-usuario", "ok", "Usuário criado: " + esc($("#u-usuario").value.trim().toLowerCase())); e.target.reset();
+    } catch (err) { if (err.status !== 401) aviso("#msg-usuario", "erro", esc(err.message)); }
+  });
+
+  window.addEventListener("beforeunload", (e) => { if (alterados.size) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---- início ----
+  (async () => {
+    try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && s.token && s.expira > Date.now()) sessao = s; } catch (_) {}
+    if (sessao) return entrarNoPainel();
+    try {
+      const st = await api("/api/status");
+      mostrar(st.configurado ? "#tela-login" : "#tela-ativar");
+    } catch (e) {
+      $("#carregando").className = "msg erro"; $("#carregando").textContent = e.message;
+    }
+  })();
 })();
 </script>
 </body>
