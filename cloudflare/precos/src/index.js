@@ -8,7 +8,9 @@
              GET  /api/admin/precos
              PUT  /api/admin/precos  {itens:[{id, preco, precoDe, unidade, oferta}]}
              POST /api/admin/senha   {atual, nova}
+             GET  /api/admin/usuarios                    (lista usuários)
              POST /api/admin/usuarios {usuario, senha}   (cria outro usuário)
+             DELETE /api/admin/usuarios/<usuario>        (remove outro usuário)
              POST /api/admin/sair                                                   */
 
 const SESSAO_MS = 12 * 60 * 60 * 1000;     // 12 horas
@@ -41,7 +43,7 @@ function origensPermitidas(env) {
 }
 function cors(req, env, publico) {
   const origem = req.headers.get("Origin");
-  const h = { "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "86400", Vary: "Origin" };
+  const h = { "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "86400", Vary: "Origin" };
   if (publico) h["Access-Control-Allow-Origin"] = "*";
   else if (origem && origensPermitidas(env).includes(origem)) h["Access-Control-Allow-Origin"] = origem;
   return h;
@@ -122,7 +124,14 @@ async function rotas(req, env, url) {
     const d = await corpo(req);
     const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM usuarios").first();
     if (r.n > 0) throw new Erro(403, "O painel já foi configurado. Use o login.");
-    if (!env.SETUP_CODE || !iguais(String(d.codigo || "").trim(), env.SETUP_CODE)) throw new Erro(403, "Código de ativação incorreto.");
+    const chave = "setup:" + (req.headers.get("CF-Connecting-IP") || "?");
+    const desde = Date.now() - JANELA_FALHAS_MS;
+    const f = await env.DB.prepare("SELECT COUNT(*) AS n FROM falhas_login WHERE chave = ? AND quando > ?").bind(chave, desde).first();
+    if (f.n >= MAX_FALHAS) throw new Erro(429, "Muitas tentativas. Aguarde 15 minutos e tente de novo.");
+    if (!env.SETUP_CODE || !iguais(String(d.codigo || "").trim().toUpperCase(), env.SETUP_CODE)) {
+      await env.DB.prepare("INSERT INTO falhas_login (chave, quando) VALUES (?, ?)").bind(chave, Date.now()).run();
+      throw new Erro(403, "Código de ativação incorreto.");
+    }
     const usuario = validarUsuario(d.usuario), senha = validarSenha(d.senha);
     await criarUsuario(env, usuario, senha);
     return json(await abrirSessao(env, usuario), 201);
@@ -199,6 +208,24 @@ async function rotas(req, env, url) {
       if (existe) throw new Erro(409, "Esse usuário já existe.");
       await criarUsuario(env, usuario, senha);
       return json({ ok: true }, 201);
+    }
+
+    if (p === "/api/admin/usuarios" && m === "GET") {
+      const { results } = await env.DB.prepare("SELECT usuario, criado_em AS criadoEm FROM usuarios ORDER BY usuario").all();
+      return json({ usuarios: results, eu: s.usuario });
+    }
+
+    const rem = p.match(/^\/api\/admin\/usuarios\/([a-z0-9._-]{3,40})$/);
+    if (rem && m === "DELETE") {
+      const alvo = rem[1];
+      if (alvo === s.usuario) throw new Erro(400, "Você não pode remover o seu próprio usuário.");
+      const existe = await env.DB.prepare("SELECT 1 FROM usuarios WHERE usuario = ?").bind(alvo).first();
+      if (!existe) throw new Erro(404, "Usuário não encontrado.");
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM sessoes WHERE usuario = ?").bind(alvo),
+        env.DB.prepare("DELETE FROM usuarios WHERE usuario = ?").bind(alvo)
+      ]);
+      return json({ ok: true });
     }
 
     if (p === "/api/admin/sair" && m === "POST") {
