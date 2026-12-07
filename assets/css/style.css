@@ -118,8 +118,8 @@ p { margin: 0 0 1em; }
 .hero-stats strong { display: block; font-family: var(--font-display); font-size: 1.9rem; color: #fff; font-weight: 800; letter-spacing: -.02em; }
 .hero-stats span { font-size: .86rem; color: rgba(255,255,255,.6); }
 .hero-media { position: relative; }
-.hero-media .photo { border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4/4.4; box-shadow: var(--shadow-lg); }
-.hero-media .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 38% center; }
+.hero-media .photo { border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 734/322; box-shadow: var(--shadow-lg); }
+.hero-media .photo img { width: 100%; height: 100%; object-fit: cover; }
 .hero-card {
   position: absolute; left: -32px; bottom: 36px; background: #fff; color: var(--ink); border-radius: 16px;
   padding: 16px 20px; display: flex; gap: 14px; align-items: center; box-shadow: var(--shadow-lg); max-width: 270px;
@@ -128,8 +128,10 @@ p { margin: 0 0 1em; }
 .hero-card .dot .icon { width: 22px; height: 22px; }
 .hero-card strong { display: block; font-size: .95rem; }
 .hero-card small { color: var(--muted); font-size: .8rem; }
-.hero-card-2 { left: auto; right: -20px; top: 32px; bottom: auto; }
+.hero-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.hero-cards .hero-card { position: static; max-width: none; }
 .live { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(86,163,73,.25); display: inline-block; }
+.live.off { background: #C9473F; box-shadow: 0 0 0 4px rgba(201,71,63,.2); }
 
 /* ---------- Faixa de logos ---------- */
 .logos-band { padding: 44px 0; border-bottom: 1px solid var(--line); }
@@ -447,4 +449,24 @@ p { margin: 0 0 1em; }
 .brands.clients img { filter: grayscale(1); opacity: .75; transition: .3s; mix-blend-mode: multiply; }
 .brand-tile:hover img { filter: none; opacity: 1; }
 @media (max-width: 900px) { .works-grid { grid-template-columns: 1fr 1fr; } .brands.clients { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 640px) { .works-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .works-grid { grid-template-columns: 1fr; } }@media (max-width: 640px) { .hero-cards { grid-template-columns: 1fr; gap: 10px; } .hero-cards .hero-card-2 { display: flex; } }
+
+/* Preços */
+.tag-right { left: auto; right: 12px; }
+.product-price, .detail-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.product-price { margin: -6px 0 16px; }
+.product-price s, .detail-price s { color: var(--muted); font-size: .85rem; width: 100%; }
+.product-price b { font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; color: var(--green-800); letter-spacing: -.02em; }
+.product-price small, .detail-price small { font-size: .82rem; color: var(--muted); }
+.detail-price { margin: 4px 0 24px; padding: 16px 20px; border-radius: 14px; background: var(--green-50); }
+.detail-price b { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--green-800); letter-spacing: -.02em; }
+.offer h3 a { color: inherit; }
+#offers-empty:not([hidden]) { display: block; }
+
+/* Clientes sem logo (nome escrito) */
+.logo-txt { font-family: var(--font-display); font-weight: 800; letter-spacing: -.01em; color: #8E9590; white-space: nowrap; line-height: 1.1; }
+.marquee .logo-txt { font-size: 1.35rem; }
+.brand-tile .logo-txt { font-size: 1.05rem; white-space: normal; text-align: center; }
+.brand-tile:hover .logo-txt { color: var(--ink); }
+.brands.clients { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 900px) { .brands.clients { grid-template-columns: repeat(3, 1fr); } }

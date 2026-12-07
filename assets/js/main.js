@@ -88,17 +88,30 @@
     go(0); restart();
   });
 
+  /* Preços (definidos em precos.js pela página admin) */
+  const PRECOS = window.PRECOS || {};
+  const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const temPreco = (v) => v !== undefined && v !== null && v !== "" && !isNaN(Number(v)) && Number(v) > 0;
+  function precoHTML(p, classe) {
+    const x = PRECOS[p.id] || {};
+    if (!temPreco(x.preco)) return "";
+    return `<p class="${classe} has">${temPreco(x.precoDe) ? `<s>De ${brl(x.precoDe)}</s>` : ""}<b>${brl(x.preco)}</b>${x.unidade ? `<small>/ ${esc(x.unidade)}</small>` : ""}</p>`;
+  }
+  const emOferta = (p) => PRECOS[p.id] && PRECOS[p.id].oferta;
+
   /* Card de produto (usado na listagem e em relacionados) */
   function cardProduto(p) {
     return `
       <article class="product reveal">
         <a href="produto.html?id=${p.id}" class="product-img" aria-label="${esc(p.nome)}">
           <span class="tag">${esc(CATEGORIAS[p.categoria])}</span>
+          ${emOferta(p) ? `<span class="tag green tag-right">Oferta</span>` : ""}
           <img src="${p.img}" alt="${esc(p.nome)}" loading="lazy">
         </a>
         <div class="product-body">
           <h3><a href="produto.html?id=${p.id}">${esc(p.nome)}</a></h3>
           <p>${esc(p.resumo)}</p>
+          ${precoHTML(p, "product-price")}
           <div class="product-actions">
             <a href="produto.html?id=${p.id}" class="btn btn-outline btn-sm">Detalhes</a>
             <button class="btn btn-primary btn-sm" data-wa data-msg="${esc(`Olá! Gostaria de um orçamento de: ${p.nome}.`)}">${icon("wa")} Orçar</button>
@@ -158,6 +171,7 @@
         <span class="eyebrow">${esc(CATEGORIAS[p.categoria])}</span>
         <h1>${esc(p.nome)}</h1>
         <p class="lead">${esc(p.descricao)}</p>
+        ${precoHTML(p, "detail-price")}
         ${specs}
         <ul class="checks">
           <li>${icon("check")} Pronta entrega em Foz do Iguaçu e Toledo</li>
@@ -177,23 +191,26 @@
 
   /* Ofertas (home mostra só as primeiras; a página de ofertas mostra todas) */
   const ofertas = $("#offers");
-  if (ofertas && window.OFERTAS) {
-    const limite = Number(ofertas.dataset.limit) || OFERTAS.length;
-    ofertas.innerHTML = OFERTAS.slice(0, limite).map((o) => {
-      const preco = o.preco
-        ? `<p class="price has">${o.precoDe ? `<s>De ${esc(o.precoDe)}</s>` : ""}<b>${esc(o.preco)}</b>${o.unidade ? `<small>${esc(o.unidade)}</small>` : ""}</p>`
-        : `<p class="price">Consulte o preço</p>`;
-      const msg = o.preco
-        ? `Olá! Vi a oferta de ${o.nome} por ${o.preco} no site e gostaria de comprar.`
-        : `Olá! Vi a oferta de ${o.nome} no site e gostaria de saber o preço.`;
+  if (ofertas && window.PRODUTOS) {
+    const lista = PRODUTOS.filter(emOferta);
+    const limite = Number(ofertas.dataset.limit) || lista.length;
+    ofertas.innerHTML = lista.slice(0, limite).map((p) => {
+      const x = PRECOS[p.id];
+      const msg = temPreco(x.preco)
+        ? `Olá! Vi a oferta de ${p.nome} por ${brl(x.preco)} no site e gostaria de comprar.`
+        : `Olá! Vi a oferta de ${p.nome} no site e gostaria de saber o preço.`;
       return `
       <article class="offer reveal">
-        <div class="offer-img">${o.tag ? `<span class="tag green">${esc(o.tag)}</span>` : ""}<img src="${o.img}" alt="${esc(o.nome)}" loading="lazy"></div>
-        <h3>${esc(o.nome)}</h3>
-        ${preco}
+        <a class="offer-img" href="produto.html?id=${p.id}"><span class="tag green">Oferta</span><img src="${p.img}" alt="${esc(p.nome)}" loading="lazy"></a>
+        <h3><a href="produto.html?id=${p.id}">${esc(p.nome)}</a></h3>
+        ${precoHTML(p, "price") || `<p class="price">Consulte o preço</p>`}
         <button class="btn btn-dark btn-sm btn-block" data-wa data-msg="${esc(msg)}">Eu quero</button>
       </article>`;
     }).join("");
+    const vazio = $("#offers-empty");
+    if (vazio) vazio.hidden = lista.length > 0;
+    const secao = ofertas.closest("section");
+    if (!lista.length && ofertas.dataset.limit && secao) secao.hidden = true;
   }
 
   /* Nossas obras */
@@ -227,6 +244,21 @@
       window.open(waLink(loja.whatsapp, texto), "_blank", "noopener");
     });
   }
+
+  /* Aberto agora / fechado (horário de Brasília) */
+  const HORARIOS = { 1: [480, 1050], 2: [480, 1050], 3: [480, 1050], 4: [480, 1050], 5: [480, 1050], 6: [480, 720] };
+  $$("[data-aberto]").forEach((el) => {
+    let dia, min;
+    try {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "numeric", minute: "numeric", hour12: false })
+        .formatToParts(new Date()).map((x) => [x.type, x.value]));
+      dia = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday);
+      min = (Number(p.hour) % 24) * 60 + Number(p.minute);
+    } catch (_) { return; }
+    const h = HORARIOS[dia];
+    const aberto = h && min >= h[0] && min < h[1];
+    el.innerHTML = aberto ? `<i class="live"></i>&nbsp; Aberto agora` : `<i class="live off"></i>&nbsp; Fechado agora`;
+  });
 
   /* Ano no rodapé */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));

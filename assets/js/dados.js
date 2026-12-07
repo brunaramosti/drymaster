@@ -5,20 +5,23 @@
 window.SITE = {
   email: "comercial@drymaster.com.br",
   telefone: "(45) 99154-8128",
+  horario: "Seg a Sex 08h às 17h30 · Sáb 08h às 12h",
   lojas: [
     {
       id: "foz",
       cidade: "Foz do Iguaçu",
       whatsapp: "5545991548128",
-      endereco: "Rua Luiza Wandcheer, 577 — Jd. Copacabana",
-      mapa: "https://maps.google.com/?q=Rua+Luiza+Wandcheer,+577,+Foz+do+Igua%C3%A7u+-+PR"
+      telefone: "(45) 99154-8128",
+      endereco: "Rua Luísa Wandscheer, 577 — Foz do Iguaçu, PR · CEP 85856-470",
+      mapa: "https://share.google/un28e9CQXBqFMWywA"
     },
     {
       id: "toledo",
       cidade: "Toledo",
-      whatsapp: "5545991548128",
-      endereco: "Centro — Toledo, PR",
-      mapa: "https://maps.google.com/?q=Drymaster+Toledo+PR"
+      whatsapp: "5545999625712",
+      telefone: "(45) 99962-5712",
+      endereco: "R. Barão do Rio Branco, 4663 — Jardim Anápolis, Toledo, PR · CEP 85905-040",
+      mapa: "https://share.google/gPB82un34tonVDus0"
     }
   ]
 };
@@ -31,9 +34,7 @@ window.CATEGORIAS = {
   especiais:  "Placas Especiais",
   fitas:      "Fitas e Telas",
   fixacao:    "Fixação e Acabamento",
-  ferramentas:"Ferramentas e Acessórios",
-  telhas:     "Telhas Metálicas",
-  solar:      "Estruturas Solares"
+  ferramentas:"Ferramentas e Acessórios"
 };
 
 window.PRODUTOS = [
@@ -578,76 +579,6 @@ window.PRODUTOS = [
     img: "assets/img/produtos/corda.jpg",
     resumo: "Corda resistente para amarração e içamento.",
     descricao: "Corda trançada resistente para amarração de cargas, içamento de materiais e usos gerais na obra."
-  },
-
-  /* ---------- Telhas metálicas ---------- */
-  {
-    id: "telha-tp25", nome: "Telha Trapezoidal TP25", categoria: "telhas",
-    img: "assets/img/produtos/telha-tp25.jpg",
-    resumo: "Telha metálica de onda baixa para coberturas e fechamentos.",
-    descricao: "Telha trapezoidal em aço galvalume, leve e durável, para coberturas e fechamentos laterais de residências, galpões e comércios."
-  },
-  {
-    id: "telha-tp40", nome: "Telha Trapezoidal TP40", categoria: "telhas",
-    img: "assets/img/produtos/telha-tp40.jpg",
-    resumo: "Onda mais alta para vãos maiores.",
-    descricao: "Telha trapezoidal em aço com perfil mais alto, que vence vãos maiores entre apoios. Indicada para galpões e grandes coberturas."
-  },
-  {
-    id: "telha-ondulada", nome: "Telha Ondulada", categoria: "telhas",
-    img: "assets/img/produtos/telha-ondulada.jpg",
-    resumo: "Telha metálica de perfil ondulado tradicional.",
-    descricao: "Telha metálica de perfil ondulado para coberturas e fechamentos, leve, resistente e de fácil instalação."
-  },
-  {
-    id: "telha-colorida", nome: "Telha Trapezoidal Colorida", categoria: "telhas",
-    img: "assets/img/produtos/telha-colorida.jpg",
-    resumo: "Telha pré-pintada em várias cores.",
-    descricao: "Telha trapezoidal pré-pintada, disponível em diversas cores, que une proteção e acabamento estético para fachadas e coberturas."
-  },
-  {
-    id: "telha-sanduiche", nome: "Telha Termoacústica Sanduíche", categoria: "telhas",
-    img: "assets/img/produtos/telha-sanduiche.jpg",
-    resumo: "Duas chapas com núcleo isolante para conforto térmico.",
-    descricao: "Telha composta por duas chapas metálicas com núcleo isolante, reduzindo o calor e o ruído da chuva no ambiente."
-  },
-  {
-    id: "telha-termo-manta", nome: "Telha Térmica com Manta", categoria: "telhas",
-    img: "assets/img/produtos/telha-termo-manta.jpg",
-    resumo: "Telha com manta na face inferior para reduzir o calor.",
-    descricao: "Telha trapezoidal com manta aplicada na face inferior, que melhora o isolamento térmico e diminui a condensação."
-  },
-  {
-    id: "cumeeira", nome: "Cumeeira", categoria: "telhas",
-    img: "assets/img/produtos/cumeeira.jpg",
-    resumo: "Acabamento para o encontro das águas do telhado.",
-    descricao: "Peça metálica de acabamento instalada no topo do telhado, no encontro das águas, garantindo a vedação da cobertura."
-  },
-
-  /* ---------- Estruturas solares ---------- */
-  {
-    id: "solar-mono-poste", nome: "Estrutura Solar Mono-Poste", categoria: "solar",
-    img: "assets/img/produtos/solar-mono-poste.jpg",
-    resumo: "Estrutura de solo com um poste por apoio.",
-    descricao: "Estrutura metálica de solo com apoio em poste único para instalação de painéis fotovoltaicos em terrenos e áreas abertas."
-  },
-  {
-    id: "solar-bi-poste", nome: "Estrutura Solar Bi-Poste", categoria: "solar",
-    img: "assets/img/produtos/solar-bi-poste.jpg",
-    resumo: "Estrutura de solo com dois postes para usinas solares.",
-    descricao: "Estrutura metálica de solo com dois postes por apoio, indicada para usinas e grandes arranjos de painéis fotovoltaicos."
-  },
-  {
-    id: "carport-solar", nome: "Carport Solar", categoria: "solar",
-    img: "assets/img/produtos/carport-solar.jpg",
-    resumo: "Cobertura para estacionamento que gera energia.",
-    descricao: "Estrutura metálica de cobertura para estacionamentos com painéis fotovoltaicos, que protege os veículos e gera energia ao mesmo tempo."
-  },
-  {
-    id: "abrigo-inversor", nome: "Abrigo para Inversores", categoria: "solar",
-    img: "assets/img/produtos/abrigo-inversor.jpg",
-    resumo: "Estrutura coberta para inversores e quadros elétricos.",
-    descricao: "Estrutura metálica com cobertura para proteger inversores e quadros elétricos de usinas solares contra sol e chuva."
   }
 ];
 
@@ -664,14 +595,4 @@ window.PRODUTOS = [
 window.OBRAS = [
 ];
 
-/* OFERTAS — a página inicial mostra as 4 primeiras; a página Ofertas mostra todas.
-   preco:   preço da oferta, ex. "R$ 49,90"  (deixe "" para aparecer "Consulte o preço")
-   precoDe: preço antigo riscado, opcional, ex. "R$ 59,90"
-   unidade: opcional, ex. "/ unidade", "/ balde 30 kg"
-   tag:     selo opcional na foto, ex. "Promo"                                    */
-window.OFERTAS = [
-  { nome: "Chapa Standard", img: "assets/img/produtos/promo-placa.webp", tag: "Promo", preco: "", precoDe: "", unidade: "" },
-  { nome: "Massa Drywall 30 kg", img: "assets/img/produtos/promo-massa.webp", preco: "", precoDe: "", unidade: "" },
-  { nome: "Perfil Montante", img: "assets/img/produtos/promo-perfis.webp", preco: "", precoDe: "", unidade: "" },
-  { nome: "Isolamento Acústico", img: "assets/img/produtos/promo-la.webp", preco: "", precoDe: "", unidade: "" }
-];
+/* Preços e ofertas ficam em assets/js/precos.js e são editados pela página admin.html */

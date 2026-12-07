@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administração de preços | Drymaster Drywall</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    body { background: var(--bg-soft); }
+    .adm-top { background: #fff; border-bottom: 1px solid var(--line); }
+    .adm-top .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
+    .adm-top img { height: 44px; width: auto; }
+    .adm-top h1 { font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--ink); }
+    .adm-wrap { padding: 36px 0 120px; }
+    .adm-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+    .login { max-width: 560px; margin: 40px auto; }
+    .login h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+    .login p { color: var(--muted); font-size: .93rem; }
+    .login input[type=password] { width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; margin: 14px 0 10px; }
+    .login label.chk { display: flex; gap: 8px; align-items: center; font-size: .9rem; margin-bottom: 18px; color: var(--text); }
+    .login details { margin-top: 22px; font-size: .9rem; color: var(--text); }
+    .login summary { cursor: pointer; font-weight: 600; color: var(--green-800); }
+    .login ol { padding-left: 20px; margin-top: 10px; }
+    .login li { margin-bottom: 6px; }
+    .msg { padding: 12px 16px; border-radius: 12px; font-size: .92rem; margin-top: 14px; }
+    .msg.erro { background: #FDECEA; color: #8A1F17; }
+    .msg.ok { background: var(--green-50); color: var(--green-800); }
+    .msg.info { background: #EEF2F8; color: #23405F; }
+    .bar { position: sticky; top: 0; z-index: 10; background: var(--bg-soft); padding: 14px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .bar input[type=search], .bar select { padding: 11px 14px; border: 1px solid var(--line); border-radius: 999px; font: inherit; background: #fff; }
+    .bar input[type=search] { flex: 1; min-width: 200px; }
+    .bar label { display: flex; gap: 6px; align-items: center; font-size: .9rem; white-space: nowrap; }
+    .bar .spacer { flex: 1; }
+    .status { font-size: .88rem; color: var(--muted); }
+    .status.pend { color: #9A5B00; font-weight: 600; }
+    table.adm { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    table.adm th { text-align: left; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 12px 14px; background: #FAFBFA; border-bottom: 1px solid var(--line); }
+    table.adm td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: .92rem; }
+    table.adm tr:last-child td { border-bottom: 0; }
+    table.adm tr.mudou td { background: #FFFBEA; }
+    .thumb { width: 52px; height: 42px; object-fit: contain; mix-blend-mode: multiply; background: var(--bg-soft); border-radius: 8px; }
+    .nome strong { display: block; color: var(--ink); }
+    .nome small { color: var(--muted); }
+    .money { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; width: 130px; }
+    .money span { padding: 0 8px; color: var(--muted); font-size: .85rem; }
+    .money input { border: 0; padding: 9px 8px 9px 0; width: 100%; font: inherit; text-align: right; outline: none; }
+    .money.invalido { border-color: #C9473F; background: #FDECEA; }
+    input.un { width: 120px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+    .of { display: flex; justify-content: center; }
+    .of input { width: 20px; height: 20px; accent-color: var(--green); }
+    .vazio { text-align: center; padding: 40px; color: var(--muted); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+    @media (max-width: 900px) {
+      table.adm thead { display: none; }
+      table.adm, table.adm tbody, table.adm tr, table.adm td { display: block; width: 100%; }
+      table.adm tr { display: grid; grid-template-columns: 60px 1fr 1fr; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+      table.adm td { border: 0; padding: 0; }
+      table.adm td.nome { grid-column: 2 / 4; }
+      table.adm td[data-l]::before { content: attr(data-l); display: block; font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+    }
+  </style>
+</head>
+<body>
+<header class="adm-top">
+  <div class="container">
+    <a href="index.html"><img src="assets/img/logo.png" alt="Drymaster Construção a Seco" width="174" height="44"></a>
+    <h1>Administração de preços</h1>
+    <button class="btn btn-outline btn-sm" id="sair" hidden>Sair</button>
+  </div>
+</header>
+
+<main class="container adm-wrap">
+
+  <section class="adm-card login" id="tela-login">
+    <h2>Entrar</h2>
+    <p>Cole a chave de acesso do GitHub para editar os preços e as ofertas do site.</p>
+    <form id="form-login">
+      <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" required>
+      <label class="chk"><input type="checkbox" id="lembrar" checked> Lembrar neste computador</label>
+      <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+    </form>
+    <div id="msg-login"></div>
+    <details>
+      <summary>Como criar a chave de acesso</summary>
+      <ol>
+        <li>Entre no GitHub com a conta dona do site e abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li>Em <b>Token name</b> escreva "Precos do site". Em <b>Expiration</b> escolha a validade (ex.: 1 ano).</li>
+        <li>Em <b>Repository access</b> marque <b>Only select repositories</b> e escolha <b>drymaster</b>.</li>
+        <li>Em <b>Permissions → Repository permissions</b>, em <b>Contents</b>, escolha <b>Read and write</b>.</li>
+        <li>Clique em <b>Generate token</b>, copie a chave (começa com <code>github_pat_</code>) e cole aqui.</li>
+      </ol>
+      <p>A chave só permite alterar os arquivos deste site. Não compartilhe com ninguém de fora.</p>
+    </details>
+  </section>
+
+  <section id="tela-precos" hidden>
+    <div class="bar">
+      <input type="search" id="busca" placeholder="Buscar produto...">
+      <select id="filtro-cat"><option value="">Todas as categorias</option></select>
+      <label><input type="checkbox" id="so-marcados"> Só com preço ou oferta</label>
+      <span class="spacer"></span>
+      <span class="status" id="status"></span>
+      <button class="btn btn-primary" id="salvar" disabled>Salvar e publicar</button>
+    </div>
+    <div id="msg-precos"></div>
+    <table class="adm">
+      <thead><tr><th></th><th>Produto</th><th>Preço</th><th>Preço "de" (riscado)</th><th>Unidade</th><th style="text-align:center">Oferta</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+    <p class="status" style="margin-top:16px">Deixe o preço em branco para o site mostrar "Consulte o preço". Depois de salvar, o site leva alguns minutos para atualizar.</p>
+  </section>
+
+</main>
+
+<script src="assets/js/dados.js"></script>
+<script>
+(function () {
+  "use strict";
+  const DONO = "brunaramosti", REPO = "drymaster", ARQ = "assets/js/precos.js", RAMO = "main";
+  const API = `https://api.github.com/repos/${DONO}/${REPO}`;
+  const CHAVE = "drymaster-admin-token";
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let token = "", sha = "", precos = {}, original = "";
+
+  function aviso(onde, tipo, texto) { $(onde).innerHTML = texto ? `<div class="msg ${tipo}">${texto}</div>` : ""; }
+  async function gh(caminho, opcoes = {}) {
+    const r = await fetch(API + caminho, { ...opcoes, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", ...(opcoes.headers || {}) }, cache: "no-store" });
+    const corpo = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(corpo.message || r.statusText); e.status = r.status; throw e; }
+    return corpo;
+  }
+  const deB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  function paraB64(txt) { const bytes = new TextEncoder().encode(txt); let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+
+  // número digitado ("49,90", "1.234,56", "49.90") -> 49.9 ; vazio -> null ; inválido -> NaN
+  function lerNumero(txt) {
+    let t = String(txt).replace(/R\$|\s/g, "");
+    if (!t) return null;
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+    const n = Number(t);
+    return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : NaN;
+  }
+  const mostrarNumero = (n) => (n ? Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
+
+  function gerarArquivo(obj) {
+    const ids = Object.keys(obj).filter((id) => { const x = obj[id]; return x.preco || x.precoDe || x.unidade || x.oferta; }).sort();
+    const linhas = ids.map((id) => {
+      const x = obj[id], y = {};
+      if (x.preco) y.preco = x.preco; if (x.precoDe) y.precoDe = x.precoDe; if (x.unidade) y.unidade = x.unidade; if (x.oferta) y.oferta = true;
+      return `  ${JSON.stringify(id)}: ${JSON.stringify(y)}`;
+    });
+    return `/* Preços e ofertas — este arquivo é atualizado pela página admin.html.
+   Para cada produto (pelo id):
+     preco:   preço em reais (número), ex. 49.9
+     precoDe: preço antigo riscado (opcional)
+     unidade: ex. "un", "balde 30 kg", "m²" (opcional)
+     oferta:  true para aparecer na página Ofertas */
+window.PRECOS = {
+${linhas.join(",\n")}
+};
+`;
+  }
+  function lerArquivo(txt) {
+    const ini = txt.indexOf("{", txt.indexOf("window.PRECOS"));
+    const fim = txt.lastIndexOf("}");
+    return JSON.parse(txt.slice(ini, fim + 1));
+  }
+
+  async function carregar() {
+    const arq = await gh(`/contents/${ARQ}?ref=${RAMO}`);
+    sha = arq.sha;
+    precos = lerArquivo(deB64(arq.content));
+    original = gerarArquivo(precos);
+    desenhar();
+    atualizarStatus();
+  }
+
+  async function entrar(t, lembrar) {
+    token = t.trim();
+    aviso("#msg-login", "info", "Verificando a chave...");
+    try {
+      const repo = await gh("");
+      if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error("sem permissão"), { status: 403 });
+      await carregar();
+      if (lembrar) localStorage.setItem(CHAVE, token); else localStorage.removeItem(CHAVE);
+      $("#tela-login").hidden = true; $("#tela-precos").hidden = false; $("#sair").hidden = false;
+      aviso("#msg-login", "", "");
+    } catch (e) {
+      token = "";
+      const txt = e.status === 401 ? "Chave inválida ou vencida. Gere uma nova chave e tente de novo."
+        : e.status === 403 || e.status === 404 ? "Essa chave não tem permissão para alterar o site. Confira se escolheu o repositório drymaster e a permissão Contents: Read and write."
+        : "Não foi possível conectar ao GitHub: " + esc(e.message);
+      aviso("#msg-login", "erro", txt);
+      localStorage.removeItem(CHAVE);
+    }
+  }
+
+  // filtros
+  const sel = $("#filtro-cat");
+  Object.entries(window.CATEGORIAS).forEach(([k, v]) => sel.insertAdjacentHTML("beforeend", `<option value="${k}">${esc(v)}</option>`));
+
+  function desenhar() {
+    const q = $("#busca").value.trim().toLowerCase();
+    const cat = sel.value, so = $("#so-marcados").checked;
+    const lista = PRODUTOS.filter((p) => {
+      const x = precos[p.id] || {};
+      return (!cat || p.categoria === cat) && (!q || p.nome.toLowerCase().includes(q)) && (!so || x.preco || x.oferta);
+    });
+    $("#linhas").innerHTML = lista.length ? lista.map((p) => {
+      const x = precos[p.id] || {};
+      return `<tr data-id="${p.id}">
+        <td><img class="thumb" src="${p.img}" alt="" loading="lazy"></td>
+        <td class="nome"><strong>${esc(p.nome)}</strong><small>${esc(CATEGORIAS[p.categoria])}</small></td>
+        <td data-l="Preço"><div class="money"><span>R$</span><input data-campo="preco" inputmode="decimal" value="${mostrarNumero(x.preco)}" placeholder="0,00"></div></td>
+        <td data-l="Preço de"><div class="money"><span>R$</span><input data-campo="precoDe" inputmode="decimal" value="${mostrarNumero(x.precoDe)}" placeholder="0,00"></div></td>
+        <td data-l="Unidade"><input class="un" data-campo="unidade" value="${esc(x.unidade || "")}" placeholder="un"></td>
+        <td data-l="Oferta"><div class="of"><input type="checkbox" data-campo="oferta" ${x.oferta ? "checked" : ""} aria-label="Oferta"></div></td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="6" class="vazio">Nenhum produto encontrado.</td></tr>`;
+  }
+
+  let invalidos = new Set();
+  function atualizarStatus() {
+    const mudou = gerarArquivo(precos) !== original;
+    $("#salvar").disabled = !mudou || invalidos.size > 0;
+    const st = $("#status");
+    st.className = "status" + (mudou ? " pend" : "");
+    st.textContent = invalidos.size ? "Corrija os preços em vermelho" : mudou ? "Alterações não salvas" : "Tudo salvo";
+  }
+
+  $("#linhas").addEventListener("input", (e) => {
+    const el = e.target, campo = el.dataset.campo; if (!campo) return;
+    const tr = el.closest("tr"), id = tr.dataset.id;
+    const x = precos[id] = precos[id] || {};
+    const chave = id + campo;
+    if (campo === "oferta") x.oferta = el.checked;
+    else if (campo === "unidade") x.unidade = el.value.trim();
+    else {
+      const n = lerNumero(el.value);
+      el.parentElement.classList.toggle("invalido", Number.isNaN(n));
+      if (Number.isNaN(n)) invalidos.add(chave); else { invalidos.delete(chave); x[campo] = n; }
+    }
+    tr.classList.add("mudou");
+    atualizarStatus();
+  });
+  $("#linhas").addEventListener("change", (e) => { if (e.target.dataset.campo === "oferta") e.target.dispatchEvent(new Event("input", { bubbles: true })); });
+  $("#linhas").addEventListener("focusout", (e) => {
+    const el = e.target; if (el.dataset.campo !== "preco" && el.dataset.campo !== "precoDe") return;
+    const n = lerNumero(el.value); if (!Number.isNaN(n)) el.value = mostrarNumero(n);
+  });
+  ["#busca", "#filtro-cat", "#so-marcados"].forEach((s) => $(s).addEventListener("input", desenhar));
+
+  $("#salvar").addEventListener("click", async () => {
+    const btn = $("#salvar"); btn.disabled = true; btn.textContent = "Salvando...";
+    try {
+      const conteudo = gerarArquivo(precos);
+      const r = await gh(`/contents/${ARQ}`, { method: "PUT", body: JSON.stringify({ message: "Atualiza precos e ofertas", content: paraB64(conteudo), sha, branch: RAMO }) });
+      sha = r.content.sha; original = conteudo;
+      document.querySelectorAll("tr.mudou").forEach((tr) => tr.classList.remove("mudou"));
+      aviso("#msg-precos", "ok", "Salvo! O site é atualizado em alguns minutos. Se não aparecer, recarregue a página com Ctrl + F5.");
+    } catch (e) {
+      if (e.status === 409 || e.status === 422) {
+        aviso("#msg-precos", "erro", "Os preços foram alterados em outro lugar enquanto você editava. Recarreguei a lista com a versão mais nova: confira e salve de novo.");
+        await carregar();
+      } else {
+        aviso("#msg-precos", "erro", "Não foi possível salvar: " + esc(e.message));
+      }
+    } finally {
+      btn.textContent = "Salvar e publicar"; atualizarStatus();
+    }
+  });
+
+  window.addEventListener("beforeunload", (e) => { if (token && gerarArquivo(precos) !== original) { e.preventDefault(); e.returnValue = ""; } });
+  $("#form-login").addEventListener("submit", (e) => { e.preventDefault(); entrar($("#token").value, $("#lembrar").checked); });
+  $("#sair").addEventListener("click", () => { localStorage.removeItem(CHAVE); location.reload(); });
+
+  const salvo = localStorage.getItem(CHAVE);
+  if (salvo) entrar(salvo, true);
+})();
+</script>
+</body>
+</html>
