@@ -196,6 +196,22 @@
     }).join("");
   }
 
+  /* Nossas obras */
+  const obras = $("#obras-grid");
+  if (obras && window.OBRAS && OBRAS.length) {
+    obras.innerHTML = OBRAS.map((o) => `
+      <article class="work reveal">
+        <div class="work-img"><img src="${o.img}" alt="${esc(o.titulo)}" loading="lazy">${o.tipo ? `<span class="tag">${esc(o.tipo)}</span>` : ""}</div>
+        <div class="work-body">
+          <h3>${esc(o.titulo)}</h3>
+          <p class="work-city">${icon("pin")} ${esc(o.cidade)}</p>
+          ${o.descricao ? `<p>${esc(o.descricao)}</p>` : ""}
+          ${o.sistemas ? `<ul class="work-tags">${o.sistemas.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+        </div>
+      </article>`).join("");
+    $("#obras-section").hidden = false;
+  }
+
   /* Formulário de contato → WhatsApp */
   const form = $("#contact-form");
   if (form) {

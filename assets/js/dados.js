@@ -651,6 +651,19 @@ window.PRODUTOS = [
   }
 ];
 
+/* OBRAS — aparecem na página "Nossas Obras" (a seção fica escondida enquanto a lista estiver vazia).
+   Coloque as fotos em assets/img/obras/ e copie o modelo abaixo para cada obra:
+   {
+     titulo: "Hotel Exemplo",
+     cidade: "Foz do Iguaçu - PR",
+     tipo: "Hotelaria",                       // opcional
+     descricao: "Paredes e forros em drywall com isolamento acústico.",
+     sistemas: ["Drywall", "Forro", "Lã de rocha"],   // opcional
+     img: "assets/img/obras/hotel-exemplo.jpg"
+   },                                                                       */
+window.OBRAS = [
+];
+
 /* OFERTAS — a página inicial mostra as 4 primeiras; a página Ofertas mostra todas.
    preco:   preço da oferta, ex. "R$ 49,90"  (deixe "" para aparecer "Consulte o preço")
    precoDe: preço antigo riscado, opcional, ex. "R$ 59,90"
