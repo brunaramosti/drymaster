@@ -128,7 +128,8 @@ async function rotas(req, env, url) {
     const desde = Date.now() - JANELA_FALHAS_MS;
     const f = await env.DB.prepare("SELECT COUNT(*) AS n FROM falhas_login WHERE chave = ? AND quando > ?").bind(chave, desde).first();
     if (f.n >= MAX_FALHAS) throw new Erro(429, "Muitas tentativas. Aguarde 15 minutos e tente de novo.");
-    if (!env.SETUP_CODE || !iguais(String(d.codigo || "").trim().toUpperCase(), env.SETUP_CODE)) {
+    const codigoCerto = String(env.SETUP_CODE || "").trim().toUpperCase();
+    if (!codigoCerto || !iguais(String(d.codigo || "").trim().toUpperCase(), codigoCerto)) {
       await env.DB.prepare("INSERT INTO falhas_login (chave, quando) VALUES (?, ?)").bind(chave, Date.now()).run();
       throw new Erro(403, "Código de ativação incorreto.");
     }
