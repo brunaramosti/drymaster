@@ -192,22 +192,37 @@ ${linhas.join(",\n")}
     mostrar("#tela-precos");
   }
 
+  // Repositório e link já preenchido para criar a chave
+  const lerRepo = () => $("#l-repo").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$|\/+$/g, "");
+  function atualizarRepo() {
+    const repo = lerRepo(), ok = /^[\w.-]+\/[\w.-]+$/.test(repo);
+    $("#repo-atual").textContent = ok ? repo : "não informado";
+    $("#nome-repo").textContent = ok ? repo.split("/")[1] : "o repositório do site";
+    const q = new URLSearchParams({ name: "Painel de precos Drymaster", description: "Usada pela pagina admin.html para salvar os precos do site", expires_in: "366", contents: "write" });
+    if (ok) q.set("target_name", repo.split("/")[0]);
+    $("#link-chave").href = "https://github.com/settings/personal-access-tokens/new?" + q.toString();
+    if (!ok) { $("#campo-repo").hidden = false; $("#repo-linha").hidden = true; }
+  }
+  $("#l-repo").addEventListener("input", atualizarRepo);
+  $("#trocar-repo").addEventListener("click", () => { $("#campo-repo").hidden = false; $("#repo-linha").hidden = true; $("#l-repo").focus(); });
+
   $("#form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const token = $("#l-token").value.trim(), repo = $("#l-repo").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
-    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return aviso("#msg-login", "erro", "Informe o repositório no formato dono/nome, por exemplo: empresa/drymaster.");
+    const token = $("#l-token").value.trim(), repo = lerRepo();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { $("#campo-repo").hidden = false; return aviso("#msg-login", "erro", "Informe o repositório no formato dono/nome, por exemplo: empresa/drymaster."); }
     aviso("#msg-login", "info", "Conectando ao GitHub...");
     try {
       await conectar({ token, repo });
-      if ($("#l-lembrar").checked) localStorage.setItem(CHAVE, JSON.stringify({ token, repo }));
-      else { localStorage.removeItem(CHAVE); localStorage.setItem(CHAVE + "-repo", repo); }
+      localStorage.setItem(CHAVE, JSON.stringify({ token, repo }));
       $("#l-token").value = ""; aviso("#msg-login", "", "");
     } catch (err) { con = null; aviso("#msg-login", "erro", esc(err.message)); }
   });
 
   $("#sair").addEventListener("click", () => {
     if (alterados.size && !confirm("Há preços alterados que não foram salvos. Sair mesmo assim?")) return;
+    const repo = con && con.repo;
     alterados.clear(); con = null; localStorage.removeItem(CHAVE);
+    if (repo) localStorage.setItem(CHAVE + "-repo", repo);
     mostrar("#tela-login"); aviso("#msg-login", "info", "Você saiu. A chave foi apagada deste navegador.");
   });
 
@@ -218,9 +233,15 @@ ${linhas.join(",\n")}
     let guardado = null;
     try { guardado = JSON.parse(localStorage.getItem(CHAVE)); } catch (_) {}
     $("#l-repo").value = (guardado && guardado.repo) || localStorage.getItem(CHAVE + "-repo") || repoDoEndereco();
+    atualizarRepo();
     if (guardado && guardado.token) {
       try { await conectar(guardado); return; }
-      catch (e) { con = null; if (e.status === 401) localStorage.removeItem(CHAVE); mostrar("#tela-login"); aviso("#msg-login", "erro", esc(e.message)); return; }
+      catch (e) {
+        con = null; mostrar("#tela-login");
+        if (e.status === 401) { localStorage.removeItem(CHAVE); aviso("#msg-login", "info", "Sua chave venceu ou foi apagada. Crie uma nova no passo 1 e cole aqui."); }
+        else aviso("#msg-login", "erro", esc(e.message));
+        return;
+      }
     }
     mostrar("#tela-login");
   })();

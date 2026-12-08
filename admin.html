@@ -58,11 +58,16 @@
     .of input { width: 20px; height: 20px; accent-color: var(--green); }
     .vazio { text-align: center; padding: 40px; color: var(--muted); }
     .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
-    .passos { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: .88rem; }
-    .passos li { margin: 6px 0; }
-    details.ajuda { margin-top: 18px; font-size: .9rem; }
-    details.ajuda summary { cursor: pointer; font-weight: 600; color: var(--green-800); }
-    .lembrar { display: flex; gap: 8px; align-items: center; font-size: .88rem; color: var(--muted); margin: 6px 0 14px; }
+    .passo { display: flex; gap: 14px; margin-top: 22px; }
+    .passo .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--green-50); color: var(--green-800); font-weight: 800; display: grid; place-items: center; }
+    .passo > div { flex: 1; min-width: 0; }
+    .passo h3 { font-size: 1.02rem; margin: 3px 0 6px; }
+    .passo p, .passo li { font-size: .88rem; color: var(--muted); }
+    .passo ol { margin: 8px 0 12px; padding-left: 18px; }
+    .passo li { margin: 4px 0; }
+    .passo .campo { margin: 4px 0 12px; }
+    .repo-linha { font-size: .82rem; color: var(--muted); margin-top: 18px; text-align: center; }
+    .repo-linha button { border: 0; background: none; color: var(--green-800); font: inherit; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
     @media (max-width: 900px) {
       table.adm thead { display: none; }
       table.adm, table.adm tbody, table.adm tr, table.adm td { display: block; width: 100%; }
@@ -91,27 +96,36 @@
 
   <!-- Entrada com a chave do GitHub -->
   <section class="adm-card login" id="tela-login" hidden>
-    <h2>Entrar</h2>
-    <p>Os preços ficam guardados no repositório do site no GitHub. Para editar, use uma chave de acesso do GitHub de uma conta com permissão no repositório.</p>
-    <form id="form-login">
-      <label class="campo">Repositório<input id="l-repo" required autocomplete="off" placeholder="dono/drymaster" spellcheck="false"></label>
-      <label class="campo">Chave de acesso do GitHub<input id="l-token" type="password" required autocomplete="off" placeholder="github_pat_..." spellcheck="false"></label>
-      <label class="lembrar"><input type="checkbox" id="l-lembrar" checked> Lembrar neste computador</label>
-      <button class="btn btn-primary btn-block" type="submit">Entrar</button>
-    </form>
-    <div id="msg-login"></div>
-    <details class="ajuda">
-      <summary>Como gerar a chave de acesso</summary>
-      <ol class="passos">
-        <li>No GitHub, entre na conta dona do repositório (ou de alguém com permissão de escrita nele).</li>
-        <li>Abra <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> e clique em <b>Generate new token</b>.</li>
-        <li>Dê um nome (ex.: <i>Painel de preços</i>) e escolha a validade.</li>
-        <li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha o repositório do site.</li>
-        <li>Em <b>Permissions → Repository permissions</b>, coloque <b>Contents</b> como <b>Read and write</b>.</li>
-        <li>Clique em <b>Generate token</b>, copie a chave e cole aqui.</li>
-      </ol>
-      <p class="status" style="margin-top:10px">Para dar acesso a outra pessoa, adicione-a como colaboradora no repositório (Settings → Collaborators) e ela gera a própria chave. Para tirar o acesso, remova a pessoa ou apague a chave no GitHub.</p>
-    </details>
+    <h2>Entrar no painel</h2>
+    <p>Feito só uma vez. Depois o painel fica lembrado neste computador.</p>
+
+    <div class="passo">
+      <span class="num">1</span>
+      <div>
+        <h3>Criar a chave no GitHub</h3>
+        <a class="btn btn-outline btn-block" id="link-chave" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Abrir o GitHub para criar a chave ↗</a>
+        <ol>
+          <li>Na página que abrir, em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha <b id="nome-repo">drymaster</b>.</li>
+          <li>Desça até o fim e clique em <b>Generate token</b>.</li>
+          <li>Copie a chave que aparece (começa com <i>github_pat_</i>).</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="passo">
+      <span class="num">2</span>
+      <div>
+        <h3>Colar a chave aqui</h3>
+        <form id="form-login">
+          <label class="campo"><input id="l-token" type="password" required autocomplete="off" placeholder="Cole a chave aqui" spellcheck="false" aria-label="Chave de acesso do GitHub"></label>
+          <div id="campo-repo" hidden><label class="campo">Repositório do site (dono/nome)<input id="l-repo" autocomplete="off" placeholder="dono/drymaster" spellcheck="false"></label></div>
+          <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+        </form>
+        <div id="msg-login"></div>
+      </div>
+    </div>
+
+    <p class="repo-linha" id="repo-linha">Site: <span id="repo-atual"></span> · <button type="button" id="trocar-repo">alterar</button></p>
   </section>
 
   <!-- Preços -->
