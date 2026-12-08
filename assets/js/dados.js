@@ -3,7 +3,6 @@
    ========================================================== */
 
 window.SITE = {
-  apiPrecos: "https://drymaster-precos.ti-f61.workers.dev/api/precos",   // preços e ofertas (painel admin.html)
   email: "comercial@drymaster.com.br",
   telefone: "(45) 99154-8128",
   horario: "Seg a Sex 08h às 17h30 · Sáb 08h às 12h",
@@ -596,4 +595,4 @@ window.PRODUTOS = [
 window.OBRAS = [
 ];
 
-/* Preços e ofertas ficam no banco da Cloudflare e são editados pela página admin.html */
+/* Preços e ofertas ficam em assets/js/precos.js e são editados pela página admin.html */
